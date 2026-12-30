@@ -18,7 +18,7 @@ fi
 chmod 0755 "$ROOT"/config/hooks/live/*.hook.chroot
 chmod 0755 "$ROOT"/config/includes.chroot/usr/local/bin/nova-*
 sudo lb clean --purge || true
-lb config \
+sudo lb config \
   --mode debian \
   --distribution trixie \
   --architectures amd64 \
@@ -26,5 +26,5 @@ lb config \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
   --bootappend-live "boot=live components username=nova hostname=nova-secure locales=es_ES.UTF-8"
-lb build
+sudo lb build
 echo "Build finished. Check the generated ISO and test it before distribution."
