@@ -27,9 +27,17 @@ def manage(pkg, remove=False):
     if not shutil.which("pkexec"): messagebox.showerror("Falta pkexec","No se encuentra pkexec para solicitar permisos."); return
     args=["pkexec","apt-get","remove","-y",pkg] if remove else ["pkexec","apt-get","install","-y",pkg]
     try:
-        p=subprocess.Popen(args)
-        messagebox.showinfo("Gestor de paquetes",f"Se inició la operación para {pkg}. Comprueba el resultado en el gestor de paquetes.")
-        refresh()
+        process=subprocess.Popen(args)
+        def wait_for_finish():
+            if process.poll() is None:
+                root.after(500,wait_for_finish)
+            else:
+                refresh()
+                if process.returncode == 0:
+                    messagebox.showinfo("NOVA Store",f"Operación completada: {pkg}")
+                else:
+                    messagebox.showerror("NOVA Store",f"No se pudo completar la operación de {pkg}. Revisa la salida de APT.")
+        root.after(500,wait_for_finish)
     except OSError as e: messagebox.showerror("Error",str(e))
 root=tk.Tk(); root.title("NOVA Store"); root.geometry("760x650"); root.minsize(620,460); root.configure(bg=BG)
 tk.Label(root,text="NOVA  /  STORE",bg=BG,fg=PURPLE,font=("TkDefaultFont",22,"bold")).pack(anchor="w",padx=24,pady=(20,2))
