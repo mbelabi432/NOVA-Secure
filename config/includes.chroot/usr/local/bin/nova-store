@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""NOVA Store — simple graphical installer for a curated Debian package catalogue."""
+import subprocess, shutil, tkinter as tk
+from tkinter import ttk, messagebox
+BG="#101018"; PANEL="#1b1b2a"; PURPLE="#9b6cff"; FG="#f3f0ff"; MUTED="#b7b0ca"
+APPS=[
+("Tor Browser","Privacidad · Navegador Tor oficial","torbrowser-launcher"),
+("Tor service","Red Tor para aplicaciones compatibles","tor"),
+("Wireshark","Análisis de tráfico de redes propias/autorizadas","wireshark"),
+("Nmap","Inventario y diagnóstico de redes autorizadas","nmap"),
+("tcpdump","Diagnóstico de red desde terminal","tcpdump"),
+("Lynis","Auditoría defensiva de configuración Linux","lynis"),
+("ClamAV","Antivirus y análisis de archivos","clamav"),
+("YARA","Clasificación defensiva de archivos y muestras","yara"),
+("Rootkit Hunter","Comprobaciones defensivas del sistema","rkhunter"),
+("Chkrootkit","Comprobaciones defensivas del sistema","chkrootkit"),
+("Sleuth Kit","Herramientas de análisis forense","sleuthkit"),
+("Virt-manager","Laboratorios virtualizados aislados","virt-manager"),
+("Podman","Contenedores para entornos de prueba","podman"),
+]
+def installed(pkg):
+    p=subprocess.run(["dpkg-query","-W","-f","\u0024{Status}","--",pkg],capture_output=True,text=True)
+    return p.returncode==0 and "install ok installed" in p.stdout
+def manage(pkg, remove=False):
+    verb="desinstalar" if remove else "instalar"
+    if not messagebox.askyesno("Confirmar",f"¿Quieres {verb} {pkg}? Debian puede pedir la contraseña de administrador."): return
+    if not shutil.which("pkexec"): messagebox.showerror("Falta pkexec","No se encuentra pkexec para solicitar permisos."); return
+    args=["pkexec","apt-get","remove","-y",pkg] if remove else ["pkexec","apt-get","install","-y",pkg]
+    try:
+        p=subprocess.Popen(args)
+        messagebox.showinfo("Gestor de paquetes",f"Se inició la operación para {pkg}. Comprueba el resultado en el gestor de paquetes.")
+        refresh()
+    except OSError as e: messagebox.showerror("Error",str(e))
+root=tk.Tk(); root.title("NOVA Store"); root.geometry("760x650"); root.minsize(620,460); root.configure(bg=BG)
+tk.Label(root,text="NOVA  /  STORE",bg=BG,fg=PURPLE,font=("TkDefaultFont",22,"bold")).pack(anchor="w",padx=24,pady=(20,2))
+tk.Label(root,text="Catálogo inicial de aplicaciones Debian",bg=BG,fg=MUTED).pack(anchor="w",padx=24,pady=(0,14))
+outer=tk.Frame(root,bg=BG); outer.pack(fill="both",expand=True,padx=24,pady=8)
+canvas=tk.Canvas(outer,bg=BG,highlightthickness=0); scroll=ttk.Scrollbar(outer,orient="vertical",command=canvas.yview); listing=tk.Frame(canvas,bg=BG)
+listing.bind("<Configure>",lambda e:canvas.configure(scrollregion=canvas.bbox("all")))
+canvas.create_window((0,0),window=listing,anchor="nw"); canvas.configure(yscrollcommand=scroll.set)
+canvas.pack(side="left",fill="both",expand=True); scroll.pack(side="right",fill="y")
+def refresh():
+    for w in listing.winfo_children(): w.destroy()
+    for name,desc,pkg in APPS:
+        card=tk.Frame(listing,bg=PANEL,padx=14,pady=11); card.pack(fill="x",pady=5)
+        left=tk.Frame(card,bg=PANEL); left.pack(side="left",fill="x",expand=True)
+        tk.Label(left,text=name,bg=PANEL,fg=FG,font=("TkDefaultFont",11,"bold")).pack(anchor="w")
+        tk.Label(left,text=desc+"  ·  "+pkg,bg=PANEL,fg=MUTED,wraplength=420,justify="left").pack(anchor="w")
+        state=installed(pkg)
+        tk.Label(card,text="INSTALADA" if state else "DISPONIBLE",bg=PANEL,fg="#83dfaa" if state else PURPLE).pack(side="left",padx=8)
+        tk.Button(card,text="Desinstalar" if state else "Instalar",command=lambda p=pkg,r=state:manage(p,r),bg="#34264e",fg=FG,relief="flat",padx=12,pady=7).pack(side="right")
+refresh()
+tk.Label(root,text="Las instalaciones usan los repositorios configurados de Debian. Revisa cada paquete antes de instalarlo.",bg=BG,fg=MUTED,wraplength=700).pack(anchor="w",padx=24,pady=14)
+root.mainloop()
