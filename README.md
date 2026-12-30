@@ -2,42 +2,29 @@
 
 **Edición Debian de NOVA OS para privacidad, administración segura y ciberseguridad defensiva y educativa.**
 
-> Estado: base de proyecto y configuración inicial. Aún no es una ISO compilada ni una distribución validada.
+> Estado: se han añadido las primeras aplicaciones de escritorio y el catálogo inicial. La ISO todavía no está compilada ni validada.
 
-## Identidad visual
-- Marca: NOVA Secure.
-- Icono: `assets/nova-secure.svg`.
-- Tema: carbón, violeta eléctrico y blanco.
-- Escritorio objetivo: XFCE para mantener un consumo moderado de recursos.
+## Escritorio
+- XFCE ligero con identidad visual carbón/violeta.
+- **NOVA Security Center:** estado local de firewall, AppArmor, actualizaciones y antivirus; consulta de conexiones y registros; accesos a Lynis y Tor Browser.
+- **NOVA Store:** catálogo inicial que consulta paquetes Debian y permite instalarlos o desinstalarlos con confirmación y permisos de administrador.
 
-## Funciones previstas
-- Centro de seguridad: estado del firewall, actualizaciones, integridad y registros.
-- Privacidad: Tor Browser (instalación opcional desde fuente oficial), integración VPN mediante NetworkManager, DNS cifrado cuando esté configurado y comprobaciones de fugas DNS/IPv6.
-- Redes: Wireshark, tcpdump, Nmap y Zenmap para diagnóstico de redes propias o autorizadas.
-- Seguridad web: OWASP ZAP para pruebas autorizadas.
-- Vulnerabilidades: Greenbone/OpenVAS, sujeto a instalación y configuración adicional.
-- Forense: Autopsy y Sleuth Kit.
-- Ingeniería inversa: Ghidra y Cutter.
-- Defensa de endpoints: ClamAV, YARA y Lynis.
-- Laboratorio: QEMU/KVM, virt-manager, Podman y Docker (opcionales).
+## Privacidad y herramientas
+- **Tor Browser:** integrado mediante el paquete Debian `torbrowser-launcher`; la primera ejecución descarga el navegador oficial y necesita Internet. También se incluye el servicio Tor y torsocks.
+- Redes: Wireshark, tcpdump y Nmap para diagnóstico de redes propias o autorizadas.
+- Defensa: ClamAV, YARA, Lynis, rkhunter, chkrootkit, AppArmor, auditd y firewalld/UFW.
+- Forense: Sleuth Kit.
+- Laboratorios: QEMU/KVM, virt-manager y Podman.
 - Desarrollo: Python 3, Git y herramientas de compilación.
 
-## Privacidad y límites
-NOVA Secure no incluye rotación de IP para eludir bloqueos, ocultar ataques ni evadir controles. Tor y VPN son opciones de privacidad; no garantizan anonimato absoluto. Las herramientas de auditoría se deben usar únicamente en equipos y redes propios o con autorización explícita.
+## Privacidad y uso responsable
+Tor y VPN son opciones de privacidad; no garantizan anonimato absoluto. Las herramientas de auditoría se deben usar únicamente en equipos y redes propios o con autorización explícita. NOVA Secure no incluye funciones para evadir controles o eludir bloqueos.
 
 ## Construcción
-La base prevista es Debian 13 (Trixie) amd64 con Debian Live Build y XFCE. Consulta:
-- `config/package-lists/nova-secure.list.chroot`
-- `config/hooks/live/0100-nova-secure-config.hook.chroot`
-- `scripts/build-iso.sh`
+Base prevista: Debian 13 (Trixie) amd64, XFCE y Debian Live Build. Consulta `config/package-lists/nova-secure.list.chroot` y `scripts/build-iso.sh`. El script debe ejecutarse desde la raíz del repositorio en Debian amd64 con conexión, sudo, live-build y espacio libre suficiente.
 
-Requisitos de compilación: Debian/Ubuntu amd64, conexión a Internet, permisos sudo, live-build y espacio libre suficiente. BIOS Legacy y UEFI son objetivos de arranque; deben probarse en máquinas virtuales y hardware real antes de publicar.
-
-## Estado real
-Este repositorio contiene una estructura inicial de construcción y documentación. La presencia de un paquete en la lista no significa que ya esté instalado en una ISO. Greenbone, Ghidra, Autopsy, Tor Browser y otros componentes pueden requerir repositorios, instalación o configuración adicional. No se publica una ISO hasta completar compilación, pruebas de arranque, revisión de paquetes y generación de SHA256.
-
-## Uso responsable
-Solo auditorías autorizadas, formación y protección de sistemas. No se ofrece soporte para intrusión, robo de credenciales, malware ni acceso no autorizado.
+## Estado real y limitaciones
+NOVA Security Center y NOVA Store son primeras versiones funcionales, no productos terminados. La Store usa el gestor APT de Debian y un catálogo curado; todavía no ofrece repositorio propio, valoraciones, capturas ni compatibilidad avanzada. Tor Browser se descarga en su primera ejecución, no se empaqueta dentro de la ISO. No se ha compilado ni probado la ISO. BIOS Legacy y UEFI siguen siendo objetivos pendientes de pruebas.
 
 ## Licencias
 Cada componente conserva su licencia original. Revisa las condiciones de cada paquete antes de redistribuir una imagen.
