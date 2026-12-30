@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""NOVA Security Center — read-only local security status and safe tool launchers."""
+import os, shutil, subprocess, tkinter as tk
+from tkinter import ttk, messagebox
+
+BG="#101018"; PANEL="#1b1b2a"; PURPLE="#9b6cff"; FG="#f3f0ff"; MUTED="#b7b0ca"
+def run(args, timeout=12):
+    try:
+        p=subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout, check=False)
+        return p.stdout.strip() or ("Código de salida: "+str(p.returncode))
+    except (OSError, subprocess.TimeoutExpired) as e: return str(e)
+def available(cmd): return shutil.which(cmd) is not None
+root=tk.Tk(); root.title("NOVA Security Center"); root.geometry("820x620"); root.minsize(680,500); root.configure(bg=BG)
+style=ttk.Style(); style.theme_use("clam"); style.configure("Treeview",background=PANEL,foreground=FG,fieldbackground=PANEL,rowheight=30); style.configure("TButton",padding=8)
+tk.Label(root,text="NOVA  /  SECURITY CENTER",bg=BG,fg=PURPLE,font=("TkDefaultFont",20,"bold")).pack(anchor="w",padx=24,pady=(20,2))
+tk.Label(root,text="Panel local de protección y diagnóstico",bg=BG,fg=MUTED).pack(anchor="w",padx=24)
+body=tk.Frame(root,bg=BG); body.pack(fill="both",expand=True,padx=24,pady=18)
+status=tk.Frame(body,bg=PANEL); status.pack(fill="x")
+output=tk.Text(body,bg="#0b0b12",fg=FG,insertbackground=FG,relief="flat",wrap="word",height=12,font=("TkFixedFont",10)); output.pack(fill="both",expand=True,pady=14)
+def report(title, command):
+    output.delete("1.0","end"); output.insert("end",title+"\n"+"─"*50+"\n"+run(command)+"\n")
+def refresh():
+    for w in status.winfo_children(): w.destroy()
+    checks=[
+      ("Firewall", ["ufw","status"] if available("ufw") else ["systemctl","is-active","firewalld"]),
+      ("AppArmor", ["aa-status"] if available("aa-status") else ["systemctl","is-active","apparmor"]),
+      ("Actualizaciones", ["sh","-c","apt list --upgradable 2>/dev/null | tail -n +2 | wc -l"]),
+      ("Antivirus", ["systemctl","is-active","clamav-daemon"]),
+    ]
+    for name,cmd in checks:
+        value=run(cmd,8).splitlines()[0][:55]
+        card=tk.Frame(status,bg=PANEL,padx=12,pady=10); card.pack(side="left",fill="both",expand=True)
+        tk.Label(card,text=name,bg=PANEL,fg=MUTED,font=("TkDefaultFont",9)).pack(anchor="w")
+        tk.Label(card,text=value,bg=PANEL,fg=FG,font=("TkDefaultFont",10,"bold"),wraplength=145).pack(anchor="w")
+def action(label, fn):
+    tk.Button(body,text=label,command=fn,bg="#29223c",fg=FG,activebackground=PURPLE,activeforeground="white",relief="flat",padx=12,pady=8).pack(side="left",padx=(0,8),pady=(0,10))
+def launch(cmd):
+    if not available(cmd): messagebox.showwarning("No instalado",f"{cmd} no está instalado."); return
+    subprocess.Popen([cmd])
+refresh()
+action("Actualizar estado",refresh)
+action("Firewall",lambda:report("Estado del firewall",["ufw","status","verbose"] if available("ufw") else ["systemctl","status","firewalld","--no-pager"]))
+action("AppArmor",lambda:report("Estado de AppArmor",["aa-status"] if available("aa-status") else ["systemctl","status","apparmor","--no-pager"]))
+action("Conexiones",lambda:report("Conexiones de red",["ss","-tupna"]))
+action("Registros",lambda:report("Avisos recientes del sistema",["journalctl","-p","warning","-n","60","--no-pager"]))
+action("Lynis",lambda:launch("lynis"))
+action("ClamAV",lambda:launch("clamav"))
+action("Tor Browser",lambda:launch("torbrowser-launcher"))
+tk.Label(root,text="Usa las herramientas solo en tus propios equipos o con autorización. Tor no garantiza anonimato total.",bg=BG,fg=MUTED,wraplength=760).pack(anchor="w",padx=24,pady=(0,16))
+root.mainloop()
