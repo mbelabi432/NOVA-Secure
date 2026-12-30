@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Store
+Comment=Install and remove curated Debian applications
+Exec=/usr/local/bin/nova-store
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
