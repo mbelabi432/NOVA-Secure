@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">NOVA Secure</title><desc id="desc">Escudo violeta con una estrella geométrica blanca y una N central.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<circle cx="256" cy="256" r="220" fill="#130d20"/><circle cx="256" cy="256" r="176" fill="#8b5cf6" opacity=".16" filter="url(#s)"/>
+<path d="M256 58 410 116v124c0 104-64 171-154 214C166 411 102 344 102 240V116z" fill="url(#g)" stroke="#d8b4fe" stroke-width="9"/>
+<path d="M175 329V178h37l88 91V178h37v151h-35l-90-94v94z" fill="#fff"/>
+<path d="m256 91 8 21 22 1-17 14 6 22-19-12-19 12 6-22-17-14 22-1z" fill="#fff" opacity=".92"/>
+<path d="M138 241c0 83 45 137 118 174" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+</svg>
