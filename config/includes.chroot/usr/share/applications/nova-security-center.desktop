@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=NOVA Security Center
-Comment=Open NOVA Secure security and privacy guide
-Exec=xdg-open https://github.com/mbelabi432/NOVA-Secure
+Comment=Local firewall, AppArmor, updates and system diagnostics
+Exec=/usr/local/bin/nova-security-center
 Icon=security-high
 Terminal=false
 Categories=System;Security;
