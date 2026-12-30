@@ -1,0 +1,51 @@
+# Base desktop and system
+xfce4
+xfce4-goodies
+lightdm
+network-manager
+network-manager-gnome
+network-manager-openvpn
+network-manager-openvpn-gnome
+network-manager-wireguard
+firewalld
+ufw
+apparmor
+apparmor-utils
+auditd
+sudo
+curl
+wget
+git
+python3
+python3-venv
+build-essential
+ca-certificates
+gnupg
+jq
+vim
+nano
+htop
+btop
+# Defensive network diagnostics
+wireshark
+tcpdump
+nmap
+zenmap
+# Web security testing (authorized environments only)
+zaproxy
+# Endpoint and configuration auditing
+clamav
+clamav-daemon
+yara
+lynis
+# Forensics
+sleuthkit
+# Virtualized and isolated labs (optional in final image)
+qemu-system-x86
+qemu-utils
+virt-manager
+podman
+# Documentation and integrity
+man-db
+manpages
+debian-security-support
