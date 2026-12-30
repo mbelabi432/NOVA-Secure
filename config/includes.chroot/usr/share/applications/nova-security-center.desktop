@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NOVA Security Center
+Comment=Open NOVA Secure security and privacy guide
+Exec=xdg-open https://github.com/mbelabi432/NOVA-Secure
+Icon=security-high
+Terminal=false
+Categories=System;Security;
