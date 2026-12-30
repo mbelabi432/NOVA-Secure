@@ -44,7 +44,7 @@ action("AppArmor",lambda:report("Estado de AppArmor",["aa-status"] if available(
 action("Conexiones",lambda:report("Conexiones de red",["ss","-tupna"]))
 action("Registros",lambda:report("Avisos recientes del sistema",["journalctl","-p","warning","-n","60","--no-pager"]))
 action("Lynis",lambda:launch("lynis"))
-action("ClamAV",lambda:launch("clamav"))
+action("ClamAV",lambda:report("Versión de ClamAV",["clamscan","--version"]))
 action("Tor Browser",lambda:launch("torbrowser-launcher"))
 tk.Label(root,text="Usa las herramientas solo en tus propios equipos o con autorización. Tor no garantiza anonimato total.",bg=BG,fg=MUTED,wraplength=760).pack(anchor="w",padx=24,pady=(0,16))
 root.mainloop()
