@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Build NOVA Secure from Debian Live Build. Run on Debian 13 amd64.
+# Run from the repository root on Debian 13 amd64.
 if [[ "$(dpkg --print-architecture 2>/dev/null || true)" != "amd64" ]]; then
   echo "ERROR: build on Debian amd64." >&2; exit 1
 fi
@@ -12,7 +12,11 @@ for cmd in sudo lb; do
   command -v "$cmd" >/dev/null || { echo "Missing command: $cmd" >&2; exit 1; }
 done
 ROOT="$(pwd)"
-cd "$ROOT"
+if [[ ! -f "$ROOT/config/package-lists/nova-secure.list.chroot" ]]; then
+  echo "ERROR: run this script from the NOVA-Secure repository root." >&2; exit 1
+fi
+chmod 0755 "$ROOT"/config/hooks/live/*.hook.chroot
+chmod 0755 "$ROOT"/config/includes.chroot/usr/local/bin/nova-*
 sudo lb clean --purge || true
 lb config \
   --mode debian \
