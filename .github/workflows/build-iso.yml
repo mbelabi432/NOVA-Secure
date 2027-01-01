@@ -30,7 +30,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            sudo git live-build debootstrap xorriso squashfs-tools \
+            ca-certificates sudo git live-build debootstrap xorriso squashfs-tools \
             dosfstools mtools grub-pc-bin grub-efi-amd64-bin \
             debian-archive-keyring
           useradd --create-home --shell /bin/bash builder
