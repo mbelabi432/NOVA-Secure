@@ -47,16 +47,21 @@ jobs:
           chown -R builder:builder "$GITHUB_WORKSPACE"
 
       - name: Fix live-build Debian security URL
+        shell: bash
         run: |
-          files="$(grep -RIlF 'security.debian.org' /usr/lib/live/build /usr/share/live/build || true)"
+          files="$(find /usr/lib/live/build /usr/share/live/build -type f -exec grep -IlF 'security.debian.org' {} + || true)"
           if [[ -z "$files" ]]; then
             echo "ERROR: could not find the live-build security repository template." >&2
             exit 1
           fi
+          obsolete=false
           while IFS= read -r file; do
             sed -E -i 's|security\.debian\.org[[:space:]]+([^[:space:]]+)/updates|security.debian.org/debian-security \1-security|g' "$file"
+            if grep -nE 'security\.debian\.org[[:space:]]+[^[:space:]]+/updates' "$file"; then
+              obsolete=true
+            fi
           done <<< "$files"
-          if grep -RInE 'security\.debian\.org[[:space:]]+[^[:space:]]+/updates' /usr/lib/live/build /usr/share/live/build; then
+          if [[ "$obsolete" == true ]]; then
             echo "ERROR: live-build still contains an obsolete Debian security URL." >&2
             exit 1
           fi
