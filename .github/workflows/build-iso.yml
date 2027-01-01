@@ -25,14 +25,10 @@ jobs:
     steps:
       - name: Free up disk space
         run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /opt/ghc
-          sudo rm -rf "/usr/local/share/boost"
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc "/usr/local/share/boost" "$AGENT_TOOLSDIRECTORY"
 
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install live-build dependencies
         run: |
@@ -50,7 +46,7 @@ jobs:
           test -d config/includes.chroot
 
       - name: Build ISO
-        run: sudo bash scripts/build-iso.sh
+        run: bash scripts/build-iso.sh
 
       - name: Verify ISO output
         run: |
@@ -64,7 +60,7 @@ jobs:
           sha256sum "${isos[@]}" | tee SHA256SUMS
 
       - name: Upload ISO and checksums
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: NOVA-Secure-ISO-amd64
           path: |
@@ -72,3 +68,4 @@ jobs:
             SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+
