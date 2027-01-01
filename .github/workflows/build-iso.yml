@@ -38,6 +38,13 @@ jobs:
             dosfstools mtools grub-pc-bin grub-efi-amd64-bin \
             debian-archive-keyring
 
+      - name: Patch live-build Debian security URL
+        run: |
+          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|trixie/updates|trixie-security|g' {} + 2>/dev/null || true
+          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|\${LB_DISTRIBUTION}/updates|\${LB_DISTRIBUTION}-security|g' {} + 2>/dev/null || true
+          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|\$LB_DISTRIBUTION/updates|\$LB_DISTRIBUTION-security|g' {} + 2>/dev/null || true
+          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|security.debian.org/ trixie-security|security.debian.org/debian-security trixie-security|g' {} + 2>/dev/null || true
+
       - name: Check project build files
         run: |
           test -f config/package-lists/nova-secure.list.chroot
@@ -68,4 +75,3 @@ jobs:
             SHA256SUMS
           if-no-files-found: error
           retention-days: 14
-
