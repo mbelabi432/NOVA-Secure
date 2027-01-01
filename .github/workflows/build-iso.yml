@@ -20,30 +20,46 @@ jobs:
   build:
     name: Build Debian 13 amd64 live ISO
     runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+      options: --privileged
     timeout-minutes: 180
 
     steps:
-      - name: Free up disk space
+      - name: Install live-build dependencies and configure builder
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc "/usr/local/share/boost" "$AGENT_TOOLSDIRECTORY"
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            sudo git live-build debootstrap xorriso squashfs-tools \
+            dosfstools mtools grub-pc-bin grub-efi-amd64-bin \
+            debian-archive-keyring
+          useradd --create-home --shell /bin/bash builder
+          lb_path="$(command -v lb)"
+          printf 'builder ALL=(ALL) NOPASSWD: %s\n' "$lb_path" > /etc/sudoers.d/builder
+          chmod 0440 /etc/sudoers.d/builder
+          visudo -cf /etc/sudoers.d/builder
 
       - name: Checkout source
         uses: actions/checkout@v5
 
-      - name: Install live-build dependencies
+      - name: Prepare workspace for unprivileged builder
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            live-build debootstrap xorriso squashfs-tools \
-            dosfstools mtools grub-pc-bin grub-efi-amd64-bin \
-            debian-archive-keyring
+          chown -R builder:builder "$GITHUB_WORKSPACE"
 
-      - name: Patch live-build Debian security URL
+      - name: Fix live-build Debian security URL
         run: |
-          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|trixie/updates|trixie-security|g' {} + 2>/dev/null || true
-          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|\${LB_DISTRIBUTION}/updates|\${LB_DISTRIBUTION}-security|g' {} + 2>/dev/null || true
-          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|\$LB_DISTRIBUTION/updates|\$LB_DISTRIBUTION-security|g' {} + 2>/dev/null || true
-          sudo find /usr/lib/live/build /usr/share/live/build -type f -exec sed -i 's|security.debian.org/ trixie-security|security.debian.org/debian-security trixie-security|g' {} + 2>/dev/null || true
+          files="$(grep -RIlF 'security.debian.org' /usr/lib/live/build /usr/share/live/build || true)"
+          if [[ -z "$files" ]]; then
+            echo "ERROR: could not find the live-build security repository template." >&2
+            exit 1
+          fi
+          while IFS= read -r file; do
+            sed -E -i 's|security\.debian\.org[[:space:]]+([^[:space:]]+)/updates|security.debian.org/debian-security \1-security|g' "$file"
+          done <<< "$files"
+          if grep -RInE 'security\.debian\.org[[:space:]]+[^[:space:]]+/updates' /usr/lib/live/build /usr/share/live/build; then
+            echo "ERROR: live-build still contains an obsolete Debian security URL." >&2
+            exit 1
+          fi
 
       - name: Check project build files
         run: |
@@ -53,7 +69,7 @@ jobs:
           test -d config/includes.chroot
 
       - name: Build ISO
-        run: bash scripts/build-iso.sh
+        run: sudo -u builder -- bash scripts/build-iso.sh
 
       - name: Verify ISO output
         run: |
