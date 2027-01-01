@@ -5,9 +5,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "config/**"
-      - "scripts/**"
-      - ".github/workflows/build-iso.yml"
+      - 'config/**'
+      - 'scripts/**'
+      - '.github/workflows/build-iso.yml'
 
 permissions:
   contents: read
@@ -21,7 +21,16 @@ jobs:
     name: Build Debian 13 amd64 live ISO
     runs-on: ubuntu-latest
     timeout-minutes: 180
+
     steps:
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          df -h
+
       - name: Checkout source
         uses: actions/checkout@v4
 
@@ -30,7 +39,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             live-build debootstrap xorriso squashfs-tools \
-            dosfstools mtools grub-pc-bin grub-efi-amd64-bin
+            dosfstools mtools grub-pc-bin grub-efi-amd64-bin \
+            debian-archive-keyring
 
       - name: Check project build files
         run: |
@@ -40,13 +50,13 @@ jobs:
           test -d config/includes.chroot
 
       - name: Build ISO
-        run: bash scripts/build-iso.sh
+        run: sudo bash scripts/build-iso.sh
 
       - name: Verify ISO output
         run: |
           shopt -s nullglob
           isos=( *.iso )
-          if [ "${#isos[@]}" -eq 0 ]; then
+          if [ ${#isos[@]} -eq 0 ]; then
             echo "ERROR: live-build finished without producing an ISO."
             exit 1
           fi
